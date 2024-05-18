@@ -12,7 +12,15 @@ AuthenticationManagerBuilder.getObject().authenticate(authenticationToken); 에�
 ## ✨ 해결 방법
 앞서 경위에서 원인을 파악하기 어렵다는 걸 확인하여서 AuthenticationManagerBuilder 자체를 사용하지 않음으로써 문제를 해결하려고 했다. 
 
-![image](https://github.com/jewoodev/lay-by/assets/105477856/ab701a30-1ae0-445b-9a6c-2ce226a0fdc8)
+```java
+@PostMapping("/sign-in")
+public ResponseEntity<? super SignInResponseDto> signUp(
+        @RequestBody @Valid SignInRequestDto requestBody
+) {
+    ResponseEntity<? super SignInResponseDto> response = authService.signIn(requestBody);
+    return response;
+}
+```
 
 그리고 토큰 발행하는 로직을 서비스 레이어에서 처리하는 것이 역할의 분리를 통해 유지보수성을 높인다고 판단하여 수정하였다.
 
