@@ -4,8 +4,12 @@
 ## 🛠 해결
 동시성 문제를 해결하기 위해 MySQL에서 Pessimistic Lock을 거는 방법과 Redis에서 Redisson Lock을 고려하였다. 자바에서 제공되는 방법들은 MSA에서 일관성을 보장할 수 없기 때문에 아예 제외하였고, Optimistic Lock과 Lettuce Lock은 지금 해결하려고 하는 재고 처리 로직이 충돌이 빈번하므로 사용하기에 알맞지 않다고 판단하여 제외하였다.
 
-Pessimistic Lock과 Redisson Lock 중 하나를 선택하는 기준은 성능에 두었다. 보통 Redisson Lock이 성능이 좋지만 ...
+Pessimistic Lock과 Redisson Lock 중 하나를 선택하는 기준은 성능에 두었다. 두 가지 방법의 성능을 비교하기 위해 테스트를 진행했는데, 보통 Redisson Lock이 성능이 좋지만 테스트 결과 Pessimistic Lock이 더 좋은 성능을 보였다(약 2배). 테스트 결과가 이례적으로 나온 이유는 락이 걸리는 트랜잭션에서 수행하는 로직이 매우 간단해서 그런 것으로 판단되어진다. 
 
-그런데 Lock을 걸어야 하는 로직은 단순히 하나의 상품의 수량을 업데이트하는 것으로 ...
+DB를 스케일 아웃해야 하는 시나리오를 고려하면 Lock을 중앙 관리할 수 있도록 Redisson Lock을 사용하는 것이 옳겠으나, 그런 논리까지 커버하는 것은 Kubernetes의 도입이 이루어지면서 고려하는 것이 좋을 것이라 판단하였다. 
 
-> 수정 중...
+## ✨ 성능 비교
+32개의 쓰레드로 하나의 상품을 1개씩 구매해서 1000개를 구입하는 테스트로 시행하였다.
+
+- Pessimistic Lock : 10sec 64ms
+- Redisson Lock : 19sec 599ms
