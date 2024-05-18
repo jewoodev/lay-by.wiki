@@ -7,7 +7,7 @@ MSA 개발 경험의 부재때문에 모든 엔티티에 연관관계를 맺어�
 @NoArgsConstructor
 @Table(name = "order_item")
 @Entity(name = "order_item")
-public class OrderItem {
+public class OrderItem extends BaseTimeEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_item_id")
