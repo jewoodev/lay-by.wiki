@@ -31,7 +31,7 @@ public class Item extends BaseTimeEntity {
 
 ## 🛠 해결
 
-JPA로 관리하는 모든 연관관계와 Auditing을 벗겨내서 도메인간의 coupling을 줄였다. 이번 작업을 통해 JPA에 깊게 의존하는 개발 방식을 사용하고 있음을 알게 되었고 이러한 방식의 단점과 ORM을 어떤 식으로 활용하는 것이 Best practice인지 생각해볼 수 있었다.
+JPA로 관리하는 모든 연관관계와 Auditing을 벗겨내서 도메인간의 coupling을 줄였다. 
 
 ```java
 @Getter @Builder
@@ -67,3 +67,7 @@ public class Item {
 
 }
 ```
+
+## 배운 점
+
+이번에 만나게 된 트러블에서 내가 JPA에 깊게 의존하는 개발 방식을 사용하고 있음을 알게 되었고 이러한 방식의 단점과 ORM을 어떤 식으로 활용하는 것이 Best practice인지 생각해볼 수 있었다. 
