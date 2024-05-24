@@ -2,30 +2,28 @@
 MSA 개발 경험의 부재때문에 모든 엔티티에 연관관계를 맺어놓아서, 도메인을 분리하는데서 문제가 생겼다. 
 
 ```java
-@Getter @Builder
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "order_item")
-@Entity(name = "order_item")
-public class OrderItem extends BaseTimeEntity {
+@Table(name = "item")
+@Entity(name = "item")
+public class Item extends BaseTimeEntity {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "order_item_id")
-    private Long orderItemId;
+    @Column(name = "item_id")
+    private Long itemId;
 
-    @Column(name = "order_price")
-    private int orderPrice;
+    @Column(name = "item_name")
+    private String itemName;
 
-    @Column(name = "count")
-    private int count;
+    @Column(name = "price")
+    private int price;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "item_id")
-    private Item item;
+    @Column(name = "details")
+    private String details;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private Order order;
+    @Column(name = "stock_quantity")
+    private int stockQuantity;
     
    // 중략...
 }
@@ -33,7 +31,7 @@ public class OrderItem extends BaseTimeEntity {
 
 ## 🛠 해결
 
-모든 연관관계를 ORM과 Auditing을 벗겨내서 도메인간의 coupling을 줄였다.
+JPA로 관리하는 모든 연관관계와 Auditing을 벗겨내서 도메인간의 coupling을 줄였다. 이번 작업을 통해 JPA에 깊게 의존하는 개발 방식을 사용하고 있음을 알게 되었고 이러한 방식의 단점과 ORM을 어떤 식으로 활용하는 것이 Best practice인지 생각해볼 수 있었다.
 
 ```java
 @Getter @Builder
