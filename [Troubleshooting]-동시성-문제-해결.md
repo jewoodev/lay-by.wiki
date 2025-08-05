@@ -1,15 +1,13 @@
-## 💥 문제의 원인
-다수의 유저가 동시간대에 하나의 상품을 구입할 때, 재고 처리에서 동시성 문제가 발생되었다.
+재고가 2개 남은 상품을 10명의 유저가 동시에 구입 하게 될 때 동시성 문제가 발생되었다. 이 문제를 해결하기 위해 Lock이 사용되었고, 서버 구조가 MSA 인 점과 재고 처리 로직에 생기는 충돌의 빈번도를 고려해 Pessimistic Lock과 Redisson Lock을 해결 방안으로 선택하였다. 
 
-## 🛠 해결
-동시성 문제를 해결하기 위해 MySQL에서 Pessimistic Lock을 거는 방법과 Redis에서 Redisson Lock을 고려하였다. 자바에서 제공되는 방법들은 MSA에서 일관성을 보장할 수 없기 때문에 아예 제외하였고, Optimistic Lock과 Lettuce Lock은 지금 해결하려고 하는 재고 처리 로직이 충돌이 빈번하므로 사용하기에 알맞지 않다고 판단하여 제외하였다.
+그리고 올바른 기술적 의사결정을 위해 두 Lock 이외에 Lettuce Lock도 성능을 테스트하여 비교하였다.
 
-Pessimistic Lock과 Redisson Lock 중 하나를 선택하는 기준은 성능에 두었다. 두 가지 방법의 성능을 비교하기 위해 테스트를 진행했는데, 보통 Redisson Lock이 성능이 좋지만 테스트 결과 Pessimistic Lock이 더 좋은 성능을 보였다(약 2배). 테스트 결과가 이례적으로 나온 이유는 락이 걸리는 트랜잭션에서 수행하는 로직이 매우 간단해서 그런 것으로 판단되어진다. 
+![lock-graph.png](https://github.com/jewoodev/lay-by/blob/main/docs/lock-graph.png?raw=true)
 
-DB를 스케일 아웃해야 하는 시나리오를 고려하면 Lock을 중앙 관리할 수 있도록 Redisson Lock을 사용하는 것이 옳겠으나, 그런 논리까지 커버하는 것은 Kubernetes의 도입이 이루어지면서 고려하는 것이 좋을 것이라 판단하였다. 
+예상되었던 대로 멀티쓰레드 환경에서 Redisson Lock이 가장 뛰어난 성능을 보였다.   
+Lettuce Lock은 스핀락에서 생겨나는 오버헤드 때문에 Redisson Lock에 비해 Latency가 더 있는 것이 확인되고, MySQL은 디스크 기반인 만큼 느리지만 싱글 쓰레드로 작동하는 Redis보다 쓰레드 갯수가 늘어날 때 성능이 향상되는 것이 확인되었다.   
+쓰레드 수를 1로 고정했을 땐 Lettuce Lock에서 락경합이 일어나지 않기 때문에 성능이 가장 뛰어난 모습을 보였다. Redisson Lock은 이에 비해 조금 나쁜 결과가 나왔는데, Redisson 라이브러리의 내부 코드를 기반으로 원인을 찾아보면 아래와 같다.   
 
-## ✨ 성능 비교
-32개의 쓰레드로 하나의 상품을 1개씩 구매해서 1000개를 구입하는 테스트로 시행하였다.
+1. Redisson Lock은 Java의 semaphore를 사용해 공유자원을 점유함으로써 Redis I/O 부하를 줄인다.
+2. 위의 구조로 subscribe한 쓰레드에 메세지를 보냄으로써  락 해제 여부를 알리는 로직이 있는데, Lettuce Lock은 이러한 로직이 없기 때문에 성능이 더 뛰어날 수 밖에 없다.
 
-- Pessimistic Lock : 10sec 64ms
-- Redisson Lock : 19sec 599ms
